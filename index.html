@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ChocoOvo | Loja Oficial</title>
+<style>
+body{font-family:Arial;margin:0;background:#fff7f0}
+header{background:#4b2e2e;color:white;padding:25px;text-align:center}
+header h1{margin:0;font-size:38px}
+.container{max-width:1100px;margin:auto;padding:30px}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:25px}
+.card{background:white;padding:20px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.1);text-align:center}
+.price{font-size:20px;color:#8b4513;font-weight:bold}
+button{background:#8b4513;color:white;border:none;padding:10px 15px;border-radius:6px;cursor:pointer}
+button:hover{background:#6e3710}
+.cart{position:fixed;right:20px;top:20px;background:white;padding:15px;border-radius:10px;box-shadow:0 5px 15px rgba(0,0,0,0.2);width:260px}
+.pixbox{background:#f3e2d7;margin-top:10px;padding:10px;border-radius:8px;font-size:14px;text-align:center}
+.pixbox img{width:180px;margin-top:10px}
+.reviews{background:white;padding:25px;border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,0.1);margin-top:40px}
+.review{border-bottom:1px solid #eee;padding:10px 0}
+.admin{display:none}
+footer{background:#4b2e2e;color:white;text-align:center;padding:20px;margin-top:40px}
+</style>
+</head>
+<body>
+<header>
+<h1>🍫 ChocoOvo</h1>
+<p>A loja oficial da sua Páscoa</p>
+</header>
+
+<div class="cart">
+<h3>🛒 Carrinho</h3>
+<ul id="cart-items"></ul>
+<p><b>Total: R$ <span id="total">0.00</span></b></p>
+<button onclick="gerarPix()">Pagar com PIX</button>
+<div id="pix-area" class="pixbox" style="display:none">
+<p><b>Escaneie o QR Code PIX</b></p>
+<img id="pix-qrcode" src="" alt="QR Code PIX" />
+<p>ou use a chave PIX:</p>
+<p id="pix-key"><b>13955431011</b></p>
+<button onclick="copiarPix()">Copiar chave PIX</button>
+<p id="pix-total"></p>
+<p>Após pagar, registre o pedido:</p>
+<button onclick="registrarPedido()">Registrar pedido</button>
+<a href="https://wa.me/5513955431011" target="_blank"><button>Enviar comprovante</button></a>
+</div>
+</div>
+
+<div class="container">
+<h2>🐰 Nossos Ovos</h2>
+<div class="products">
+<div class="card">
+<h3>Ovo Tradicional</h3>
+<p>Chocolate ao leite 200g</p>
+<p class="price">R$39,90</p>
+<button onclick="addCart('Ovo Tradicional',39.90)">Adicionar</button>
+</div>
+<div class="card">
+<h3>Ovo de Colher</h3>
+<p>Brigadeiro cremoso 250g</p>
+<p class="price">R$49,90</p>
+<button onclick="addCart('Ovo de Colher',49.90)">Adicionar</button>
+</div>
+<div class="card">
+<h3>Ovo Trufado</h3>
+<p>Chocolate gourmet 350g</p>
+<p class="price">R$69,90</p>
+<button onclick="addCart('Ovo Trufado',69.90)">Adicionar</button>
+</div>
+<div class="card">
+<h3>Mini Ovos</h3>
+<p>Caixa com 6 unidades</p>
+<p class="price">R$29,90</p>
+<button onclick="addCart('Mini Ovos',29.90)">Adicionar</button>
+</div>
+</div>
+
+<div class="reviews">
+<h2>⭐ Avaliações de clientes</h2>
+<p><i>Mostre avaliações reais dos seus clientes para aumentar confiança.</i></p>
+<div class="review"><b>Ana</b> ⭐⭐⭐⭐⭐<br>Chocolate muito gostoso! Vou comprar de novo.</div>
+<div class="review"><b>Carlos</b> ⭐⭐⭐⭐⭐<br>Entrega rápida e ovo delicioso.</div>
+<div class="review"><b>Mariana</b> ⭐⭐⭐⭐⭐<br>Ovo de colher incrível!</div>
+</div>
+
+<div id="admin" class="admin">
+<h2>📊 Painel de Pedidos</h2>
+<ul id="orders"></ul>
+<button onclick="limparPedidos()">Limpar pedidos</button>
+</div>
+
+</div>
+
+<footer>
+<p>📧 13955431011</p>
+<p>📱 WhatsApp: (13) 95543-1011</p>
+<p>© 2026 ChocoOvo</p>
+</footer>
+
+<script>
+let total = 0;
+let carrinho = [];
+
+function addCart(produto,preco){
+let list = document.getElementById("cart-items");
+let item = document.createElement("li");
+item.innerText = produto + " - R$" + preco.toFixed(2);
+list.appendChild(item);
+
+carrinho.push(produto);
+
+total += preco;
+
+document.getElementById("total").innerText = total.toFixed(2);
+}
+
+function gerarPix(){
+if(total===0){alert("Adicione produtos primeiro");return}
+let texto=`PIX chave 13955431011 valor ${total.toFixed(2)}`;
+let qr="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data="+encodeURIComponent(texto);
+document.getElementById("pix-qrcode").src=qr;
+document.getElementById("pix-area").style.display="block";
+document.getElementById("pix-total").innerText="Valor: R$ "+total.toFixed(2);
+}
+
+function copiarPix(){
+let chave=document.getElementById("pix-key").innerText;
+navigator.clipboard.writeText(chave);
+alert("Chave PIX copiada");
+}
+
+function registrarPedido(){
+let pedidos=JSON.parse(localStorage.getItem("pedidos")||"[]");
+pedidos.push({itens:carrinho,total:total,data:new Date().toLocaleString()});
+localStorage.setItem("pedidos",JSON.stringify(pedidos));
+alert("Pedido registrado!");
+}
+
+function carregarAdmin(){
+if(location.search.includes("admin")){
+document.getElementById("admin").style.display="block";
+let pedidos=JSON.parse(localStorage.getItem("pedidos")||"[]");
+let lista=document.getElementById("orders");
+pedidos.forEach(p=>{
+let li=document.createElement("li");
+li.innerText=p.data+" - "+p.itens.join(", ")+" - R$"+p.total;
+lista.appendChild(li);
+});
+}
+}
+
+function limparPedidos(){
+localStorage.removeItem("pedidos");
+location.reload();
+}
+
+carregarAdmin();
+</script>
+</body>
+</html>
